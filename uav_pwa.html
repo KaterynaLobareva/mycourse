@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="uk" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="UAV Курс" />
+  <meta name="theme-color" content="#0f172a" id="meta-theme-color" />
+  <title>Курс UAV Лобарьова</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            slatebg: '#0f172a',
+            slatecard: '#1e293b',
+            skytech: '#38bdf8',
+            amberwarn: '#f59e0b',
+            emeralddone: '#10b981'
+          },
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"Segoe UI"', 'Roboto', 'Inter', 'sans-serif'],
+            mono: ['"SF Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    html, body {
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background-color: #0f172a;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Inter, sans-serif;
+    }
+    html:not(.dark) body {
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .app-shell {
+      min-height: 100dvh;
+      padding-top: calc(var(--safe-top));
+      padding-bottom: calc(82px + var(--safe-bottom));
+    }
+    .bottom-nav {
+      padding-bottom: var(--safe-bottom);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .touch-btn {
+      min-height: 44px;
+      touch-action: manipulation;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Smooth motor spin indicator for SVG QUAD X */
+    @keyframes spinCW {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinCCW {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    .rotor-cw {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: spinCW var(--spin-dur, 1.4s) linear infinite;
+    }
+    .rotor-ccw {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: spinCCW var(--spin-dur, 1.4s) linear infinite;
+    }
+    /* Flashcard flip */
+    .perspective {
+      perspective: 1000px;
+    }
+    .flip-inner {
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flip-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+    }
+    .svg-node {
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+    .svg-node:active {
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-500/30 selection:text-sky-200">
+  <!-- App Container (mobile-first, neat centered column on desktop) -->
+  <div id="app" class="app-shell mx-auto w-full max-w-md md:max-w-lg lg:max-w-xl relative bg-slate-100 dark:bg-slatebg min-h-screen shadow-2xl border-x border-transparent lg:border-slate-800/70">
+
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slatebg/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sky-500/15 text-sky-500 border border-sky-500/30">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="6" cy="6" r="3"></circle>
+                <circle cx="18" cy="6" r="3"></circle>
+                <circle cx="6" cy="18" r="3"></circle>
+                <circle cx="18" cy="18" r="3"></circle>
+                <path d="M8.5 8.5L15.5 15.5M15.5 8.5L8.5 15.5"></path>
+                <rect x="10" y="10" width="4" height="4" rx="1" fill="currentColor"></rect>
+              </svg>
+            </span>
+            <h1 class="text-base font-bold tracking-tight text-slate-900 dark:text-white truncate">Курс UAV Лобарьова</h1>
+          </div>
+          <p class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5 truncate">Мультироторні БАС · Модуль 1 (27.11.2026)</p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <a href="https://docs.google.com/document/d/1D7efeliJlbRqv9qCKpux19GrqxJ7iiZDROzXrCja8to/edit" target="_blank" rel="noopener noreferrer"
+             class="touch-btn inline-flex items-center justify-center gap-1 px-2.5 rounded-xl text-xs font-medium bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300/70 dark:border-slate-700 active:scale-95 transition"
+             title="Відкрити Google Документ курсу">
+            <svg class="w-3.5 h-3.5 text-sky-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+            </svg>
+            <span class="hidden sm:inline">Документ</span>
+          </a>
+          <button id="theme-toggle" type="button" aria-label="Перемкнути тему"
+                  class="touch-btn w-11 inline-flex items-center justify-center rounded-xl bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-amber-400 border border-slate-300/70 dark:border-slate-700 active:scale-95 transition">
+            <svg id="icon-sun" class="w-4.5 h-4.5 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg id="icon-moon" class="w-4.5 h-4.5 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Compact Global Progress Bar -->
+      <div class="mt-2.5">
+        <div class="flex items-center justify-between text-[11px] mb-1">
+          <span class="text-slate-600 dark:text-slate-400 font-medium">Загальний прогрес курсу</span>
+          <span id="global-progress-text" class="font-mono font-semibold text-emerald-600 dark:text-emerald-400">0%</span>
+        </div>
+        <div class="h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+          <div id="global-progress-bar" class="h-full rounded-full bg-gradient-to-r from-sky-500 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="px-4 py-4 space-y-4">
+      <!-- ==================== TAB 1: РОАДМАПА ==================== -->
+      <section id="tab-roadmap" class="tab-panel space-y-4">
+        <!-- Quick Metrics -->
+        <div class="grid grid-cols-3 gap-2">
+          <div class="rounded-2xl bg-white dark:bg-slatecard border border-slate-200 dark:border-slate-700/70 p-3">
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">Підпункти</div>
+            <div id="stat-lessons" class="text-base font-bold font-mono text-sky-600 dark:text-sky-400 mt-0.5">0/8</div>
+          </div>
+          <div class="rounded-2xl bg-white dark:bg-slatecard border border-slate-200 dark:border-slate-700/70 p-3">
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">Безпека</div>
+            <div id="stat-safety" class="text-base font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">0/7</div>
+          </div>
+          <div class="rounded-2xl bg-white dark:bg-slatecard border border-slate-200 dark:border-slate-700/70 p-3">
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">Симулятор</div>
+            <div id="stat-sim" class="text-base font-bold font-mono text-amber-600 dark:text-amber-400 mt-0.5">0.0 г</div>
+          </div>
+        </div>
+
+        <!-- Source Document Banner -->
+        <a href="https://docs.google.com/document/d/1D7efeliJlbRqv9qCKpux19GrqxJ7iiZDROzXrCja8to/edit" target="_blank" rel="noopener noreferrer"
+           class="touch-btn flex items-center justify-between gap-3 rounded-2xl bg-sky-500/10 dark:bg-sky-500/10 border border-sky-500/30 p-3.5 active:scale-[0.99] transition">
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-sky-700 dark:text-sky-300">Базовий конспект · Google Документ</div>
+            <div class="text-[11px] text-slate-600 dark:text-slate-300/80 mt-0.5">Повний університетський курс (джерело правди)</div>
+          </div>
+          <span class="shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-xl bg-sky-500/20 text-sky-600 dark:text-sky-300">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </span>
+        </a>
+
+        <div class="flex items-center justify-between pt-1">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Роадмапа (6 етапів)</h2>
+          <span class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Лише мультиротори</span>
+        </div>
+
+        <!-- Stage Cards -->
+        <div id="roadmap-stages" class="space-y-3"></div>
+      </section>
+
+      <!-- ==================== TAB 2: ЛЕКЦІЇ ==================== -->
+      <section id="tab-lectures" class="tab-panel hidden space-y-4">
+        <!-- Lecture Switcher -->
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-200/80 dark:bg-slate-800/90 border border-slate-300/60 dark:border-slate-700/70">
+          <button type="button" data-lecture="1" class="lecture-tab-btn touch-btn rounded-xl text-xs font-semibold transition">Лекція 1 (Етап 1)</button>
+          <button type="button" data-lecture="2" class="lecture-tab-btn touch-btn rounded-xl text-xs font-semibold transition">Лекція 2 (Етап 2)</button>
+        </div>
+
+        <!-- Subtopic Chips -->
+        <div id="subtopic-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+        <!-- Active Subtopic Content -->
+        <div id="lecture-content" class="space-y-4"></div>
+      </section>
+
+      <!-- ==================== TAB 3: ПРАКТИКУМ ==================== -->
+      <section id="tab-practice" class="tab-panel hidden space-y-5">
+        <!-- Sub-navigation for Practice -->
+        <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-slate-200/80 dark:bg-slate-800/90 border border-slate-300/60 dark:border-slate-700/70">
+          <button type="button" data-practice="checklist" class="practice-tab-btn touch-btn rounded-xl text-[11px] font-semibold transition">Чекліст (7)</button>
+          <button type="button" data-practice="simulator" class="practice-tab-btn touch-btn rounded-xl text-[11px] font-semibold transition">Симулятор</button>
+          <button type="button" data-practice="quiz" class="practice-tab-btn touch-btn rounded-xl text-[11px] font-semibold transition">Тест і картки</button>
+        </div>
+
+        <!-- 3A: 7 Safety Rules Checklist -->
+        <div id="practice-checklist" class="practice-panel space-y-3">
+          <div class="rounded-2xl bg-white dark:bg-slatecard border border-slate-200 dark:border-slate-700/70 p-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900 dark:text-white">7 правил безпечної збірки та діагностики</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Позначай виконані етапи перед першим пуском</p>
+              </div>
+              <button id="reset-checklist-btn" type="button" class="touch-btn px-3 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-slate-700 active:scale-95">Скинути</button>
+            </div>
+            <div class="mt-3">
+              <div class="flex justify-between text-[11px] mb-1">
+                <span class="text-slate-500 dark:text-slate-400">Готовність до першого увімкнення</span>
+                <span id="checklist-progress-text" class="font-mono font-semibold text-emerald-600 dark:text-emerald-400">0/7</span>
+              </div>
+              <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                <div id="checklist-progress-bar" class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+          <div id="safety-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- 3B: Simulator Tracker -->
+        <div id="practice-simulator" class="practice-panel hidden space-y-3">
+          <div class="rounded-2xl bg-white dark:bg-slatecard border border-slate-200 dark:border-slate-700/70 p-4 space-y-3">
+            <div class="flex items-start justify-between">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900 dark:text-white">Трекер годин у симуляторі</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Ціль: 30–50 годин (Angle → Acro)</p>
+              </div>
+              <span id="sim-total-badge" class="font-mono text-sm font-bold px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">0.0 / 30 год</span>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                <div id="sim-progress-bar" class="h-full rounded-full bg-gradient-to-r from-amber-500 to-emerald-500 transition-all duration-300" style="width:0%"></div>
+              </div>
+              <div class="flex justify-between text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                <span>0 год</span>
+                <span>30 год (мін.)</span>
+                <span>50 год (оптимум)</span>
+              </div>
+            </div>
+
+            <!-- Mode Selector -->
+            <div class="flex items-center gap-2 pt-1">
+              <span class="text-xs text-slate-500 dark:text-slate-400">Режим:</span>
+              <button type="button" data-sim-mode="Angle" class="sim-mode-btn touch-btn flex-1 rounded-xl text-xs font-semibold border transition">Angle</button>
+              <button type="button" data-sim-mode="Acro" class="sim-mode-btn touch-btn flex-1 rounded-xl text-xs font-semibold border transition">Acro</button>
+            </div>
+
+            <!-- Quick Add Buttons -->
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-add-hours="0.5" class="sim-add-btn touch-btn rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-500/30 font-mono text-xs font-semibold active:scale-95">+0.5 год</button>
+              <button type="button" data-add-hours="1" class="sim-add-btn touch-btn rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-500/30 font-mono text-xs font-semibold active:scale-95">+1 год</button>
+              <button type="button" data-add-hours="2" class="sim-add-btn touch-btn rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-500/30 font-mono text-xs font-semibold active:scale-95">+2 год</button>
+            </div>
+
+            <!-- Custom Hours Input -->
+            <div class="flex gap-2">
+              <input id="sim-custom-hours" type="number" step="0.1" min="0.1" max="24" placeholder="Свої години (напр. 1.5)"
+                     class="touch-btn flex-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              <select id="sim-app-select" class="touch-btn rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 text-xs text-slate-900 dark:text-white focus:outline-none">
+                <option value="Velocidrone">Velocidrone</option>
+                <option value="Liftoff">Liftoff</option>
+                <option value="Uncrashed">Uncrashed</option>
+              </select>
+              <button id="sim-custom-add" type="button" class="touch-btn px-3.5 rounded-xl bg-sky-500 text-slate-950 font-semibold text-xs active:scale-95">Додати</button>
+            </div>
+          </div>
+
+          <!-- Recommended Simulators -->
+          <div class="rounded-2xl bg-white dark:bg-slatecard border border-slate-200 dark:border-slate-700/70 p-4 space-y-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Рекомендовані симулятори</h3>
+            <ul class="space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
+              <li><strong class="font-mono text-sky-600 dark:text-sky-400">Velocidrone</strong> — найреалістичніша фізика інерції та Propwash для перегонів і тренування бази.</li>
+              <li><strong class="font-mono text-sky-600 dark:text-sky-400">Liftoff</strong> — зручний старт, багато трас і редактор дронів.</li>
+              <li><strong class="font-mono text-sky-600 dark:text-sky-400">Uncrashed</strong> — деталізовані карти та тренування фристайлу / прольоту перешкод.</li>
+            </ul>
+          </div>
+
+          <!-- Session Log -->
+          <div class="rounded-2xl bg-white dark:bg-slatecard border border-slate-200 dark:border-slate-700/70 p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Історія сесій</h3>
+              <button id="sim-clear-log" type="button" class="text-[11px] text-rose-500 dark:text-rose-400 font-medium">Очистити</button>
+            </div>
+            <div id="sim-session-log" class="space-y-1.5 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- 3C: Quiz & Flashcards -->
+        <div id="practice-quiz" class="practice-panel hidden space-y-4">
+          <!-- Mode toggle -->
+          <div class="flex items-center gap-2">
+            <button id="mode-quiz-btn" type="button" class="touch-btn flex-1 rounded-xl text-xs font-semibold bg-sky-500 text-slate-950">Міні-тест (8 запитань)</button>
+            <button id="mode-cards-btn" type="button" class="touch-btn flex-1 rounded-xl text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700">Флешкартки</button>
+          </div>
+
+          <!-- Quiz Area -->
+          <div id="quiz-container" class="space-y-3"></div>
+
+          <!-- Flashcards Area -->
+          <div id="flashcards-container" class="hidden space-y-3">
+            <div class="perspective">
+              <div id="flashcard-inner" class="flip-inner relative w-full min-h-[220px] cursor-pointer">
+                <div class="flip-face absolute inset-0 rounded-2xl bg-white dark:bg-slatecard border border-slate-200 dark:border-slate-700 p-5 flex flex-col items-center justify-center text-center shadow-sm">
+                  <span id="card-badge" class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-400 mb-3">Термін</span>
+                  <div id="card-front" class="text-xl font-bold text-slate-900 dark:text-white font-mono"></div>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-4">Натисни, щоб перевернути</p>
+                </div>
+                <div class="flip-face flip-back absolute inset-0 rounded-2xl bg-sky-500/10 dark:bg-slate-800 border border-sky-500/40 p-5 flex flex-col items-center justify-center text-center shadow-sm">
+                  <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 mb-2">Визначення</span>
+                  <div id="card-back" class="text-sm text-slate-800 dark:text-slate-100 leading-relaxed"></div>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <button id="card-prev" type="button" class="touch-btn flex-1 rounded-xl bg-white dark:bg-slatecard border border-slate-200 dark:border-slate-700 text-xs font-semibold">← Назад</button>
+              <span id="card-counter" class="text-xs font-mono text-slate-500 dark:text-slate-400 px-2">1 / 10</span>
+              <button id="card-next" type="button" class="touch-btn flex-1 rounded-xl bg-sky-500 text-slate-950 text-xs font-semibold">Далі →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: ІНСТРУМЕНТИ ==================== -->
+      <section id="tab-tools" class="tab-panel hidden space-y-4">
+        <!-- Battery Calculator -->
+        <div id="tool-battery" class="rounded-2xl bg-white dark:bg-slatecard border border-slate-200 dark:border-slate-700/70 p-4 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-900 dark:text-white">Калькулятор батареї LiPo / Li-Ion</h2>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-400">ВМГ / Живлення</span>
+          </div>
+
+          <!-- Chemistry toggle -->
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-chem="liion" class="chem-btn touch-btn rounded-xl text-xs font-semibold border transition">Li-Ion 21700</button>
+            <button type="button" data-chem="lipo" class="chem-btn touch-btn rounded-xl text-xs font-semibold border transition">LiPo</button>
+          </div>
+
+          <!-- Presets -->
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-preset="p45b" class="preset-bat-btn touch-btn px-2.5 rounded-xl text-[11px] font-mono bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200">Molicel P45B 6S2P</button>
+            <button type="button" data-preset="lipo6s1300" class="preset-bat-btn touch-btn px-2.5 rounded-xl text-[11px] font-mono bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200">LiPo 6S 1300 100C</button>
+            <button type="button" data-preset="liion6s1p" class="preset-bat-btn touch-btn px-2.5 rounded-xl text-[11px] font-mono bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200">Li-Ion 6S1P 4200</button>
+          </div>
+
+          <!-- Inputs -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="block">
+              <span class="text-[11px] text-slate-500 dark:text-slate-400">Послідовно S (1–12)</span>
+              <input id="bat-s" type="number" min="1" max="12" value="6" class="touch-btn mt-1 w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 text-sm font-mono text-slate-900 dark:text-white" />
+            </label>
+            <label class="block">
+              <span class="text-[11px] text-slate-500 dark:text-slate-400">Паралельно P (1–6)</span>
+              <input id="bat-p" type="number" min="1" max="6" value="2" class="touch-btn mt-1 w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 text-sm font-mono text-slate-900 dark:text-white" />
+            </label>
+            <label class="block">
+              <span class="text-[11px] text-slate-500 dark:text-slate-400">Ємність комірки (мА·год)</span>
+              <input id="bat-cap" type="number" min="100" max="30000" step="100" value="4500" class="touch-btn mt-1 w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 text-sm font-mono text-slate-900 dark:text-white" />
+            </label>
+            <label class="block">
+              <span id="bat-rate-label" class="text-[11px] text-slate-500 dark:text-slate-400">Макс. струм комірки (А)</span>
+              <input id="bat-rate" type="number" min="1" max="300" step="1" value="45" class="touch-btn mt-1 w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 text-sm font-mono text-slate-900 dark:text-white" />
+            </label>
+          </div>
+
+          <!-- Results -->
+          <div class="grid grid-cols-2 gap-2 rounded-xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 p-3 font-mono text-xs">
+            <div><span class="text-slate-500 dark:text-slate-400 block text-[10px]">Номінальна напруга</span><span id="res-vnom" class="text-sm font-bold text-slate-900 dark:text-white">21.6 В</span></div>
+            <div><span class="text-slate-500 dark:text-slate-400 block text-[10px]">Повний заряд</span><span id="res-vmax" class="text-sm font-bold text-emerald-600 dark:text-emerald-400">25.2 В</span></div>
+            <div><span class="text-slate-500 dark:text-slate-400 block text-[10px]">Поріг посадки</span><span id="res-vmin" class="text-sm font-bold text-amber-600 dark:text-amber-400">16.8–18.0 В</span></div>
+            <div><span class="text-slate-500 dark:text-slate-400 block text-[10px]">Зберігання (Storage)</span><span id="res-vstor" class="text-sm font-bold text-sky-600 dark:text-sky-400">21.6–22.2 В</span></div>
+            <div><span class="text-slate-500 dark:text-slate-400 block text-[10px]">Загальна ємність</span><span id="res-cap" class="text-sm font-bold text-slate-900 dark:text-white">9.00 А·год</span></div>
+            <div><span class="text-slate-500 dark:text-slate-400 block text-[10px]">Енергія збірки</span><span id="res-wh" class="text-sm font-bold text-sky-600 dark:text-sky-400">194.4 Вт·год</span></div>
+            <div class="col-span-2 pt-1.5 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <span class="text-slate-500 dark:text-slate-400 text-[11px]">Максимальний струм збірки</span>
+              <span id="res-imax" class="text-sm font-bold text-emerald-600 dark:text-emerald-400">90.0 А</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Motor RPM Calculator -->
+        <div class="rounded-2xl bg-white dark:bg-slatecard border border-slate-200 dark:border-slate-700/70 p-4 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-900 dark:text-white">Калькулятор обертів двигуна (ВМГ)</h2>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">KV × V</span>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-motor="2207" class="motor-preset-btn touch-btn px-2.5 rounded-xl text-[11px] font-mono bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200">2207 1850KV (5")</button>
+            <button type="button" data-motor="2807" class="motor-preset-btn touch-btn px-2.5 rounded-xl text-[11px] font-mono bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200">2807 1300KV (7")</button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <label class="block">
+              <span class="text-[11px] text-slate-500 dark:text-slate-400">К-ть банок S</span>
+              <select id="mot-s" class="touch-btn mt-1 w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 text-sm font-mono text-slate-900 dark:text-white">
+                <option value="3">3S</option>
+                <option value="4">4S</option>
+                <option value="5">5S</option>
+                <option value="6" selected>6S</option>
+                <option value="7">7S</option>
+                <option value="8">8S</option>
+              </select>
+            </label>
+            <label class="block">
+              <span class="text-[11px] text-slate-500 dark:text-slate-400">KV двигуна</span>
+              <input id="mot-kv" type="number" min="100" max="10000" value="1850" class="touch-btn mt-1 w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 text-sm font-mono text-slate-900 dark:text-white" />
+            </label>
+            <label class="block">
+              <span class="text-[11px] text-slate-500 dark:text-slate-400">Магн. полюси</span>
+              <input id="mot-poles" type="number" min="2" max="42" step="2" value="14" class="touch-btn mt-1 w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 text-sm font-mono text-slate-900 dark:text-white" />
+            </label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 rounded-xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 p-3 font-mono text-xs">
+            <div><span class="text-slate-500 dark:text-slate-400 block text-[10px]">Номін. оберти (3.7 В/S)</span><span id="mot-rpm-nom" class="text-sm font-bold text-slate-900 dark:text-white">41 070 об/хв</span></div>
+            <div><span class="text-slate-500 dark:text-slate-400 block text-[10px]">Макс. оберти (4.2 В/S)</span><span id="mot-rpm-max" class="text-sm font-bold text-sky-600 dark:text-sky-400">46 620 об/хв</span></div>
+            <div class="col-span-2 pt-1.5 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-300 font-sans">
+              Для <strong>Bidirectional DShot</strong> у Betaflight задай кількість полюсів: <span id="mot-poles-hint" class="font-mono font-bold text-amber-600 dark:text-amber-400">14</span> (eRPM = RPM × <span id="mot-poles-div" class="font-mono">7</span>).
+            </div>
+          </div>
+        </div>
+
+        <!-- Backup & iOS PWA Instructions -->
+        <div class="rounded-2xl bg-white dark:bg-slatecard border border-slate-200 dark:border-slate-700/70 p-4 space-y-3">
+          <h2 class="text-sm font-bold text-slate-900 dark:text-white">Резервна копія прогресу (iOS Safari)</h2>
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            Safari на iPhone може очищати локальне сховище, якщо довго не відкривати застосунок. Зберігай знімок прогресу у файл JSON.
+          </p>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="export-json-btn" type="button" class="touch-btn rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-500/30 text-xs font-semibold active:scale-95">Експорт JSON</button>
+            <label class="touch-btn flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 text-xs font-semibold cursor-pointer active:scale-95">
+              Імпорт JSON
+              <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+          <div class="rounded-xl bg-slate-100 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 p-3 space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
+            <div class="font-semibold text-slate-900 dark:text-white">Як додати на екран iPhone:</div>
+            <p>1. Відкрий цю сторінку в <strong>Safari</strong>.</p>
+            <p>2. Натисни кнопку <strong>«Поділитися»</strong> (квадрат зі стрілкою вгору).</p>
+            <p>3. Обери <strong>«На Початковий екран»</strong> (Add to Home Screen).</p>
+          </div>
+          <button id="reset-all-btn" type="button" class="touch-btn w-full rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30 text-xs font-semibold active:scale-95">Скинути весь прогрес</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Fixed Navigation (4 Tabs) -->
+    <nav class="bottom-nav fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md md:max-w-lg lg:max-w-xl z-40 bg-white/90 dark:bg-slatebg/90 border-t border-slate-200 dark:border-slate-800 px-2 pt-1.5">
+      <div class="grid grid-cols-4 gap-1">
+        <button type="button" data-tab="roadmap" class="nav-btn touch-btn flex flex-col items-center justify-center rounded-xl py-1 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon>
+            <line x1="9" y1="3" x2="9" y2="18"></line>
+            <line x1="15" y1="6" x2="15" y2="21"></line>
+          </svg>
+          <span class="text-[10px] font-medium mt-0.5">Роадмапа</span>
+        </button>
+        <button type="button" data-tab="lectures" class="nav-btn touch-btn flex flex-col items-center justify-center rounded-xl py-1 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+          <span class="text-[10px] font-medium mt-0.5">Лекції</span>
+        </button>
+        <button type="button" data-tab="practice" class="nav-btn touch-btn flex flex-col items-center justify-center rounded-xl py-1 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"></path>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+          </svg>
+          <span class="text-[10px] font-medium mt-0.5">Практикум</span>
+        </button>
+        <button type="button" data-tab="tools" class="nav-btn touch-btn flex flex-col items-center justify-center rounded-xl py-1 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+            <line x1="8" y1="6" x2="16" y2="6"></line>
+            <line x1="8" y1="10" x2="10" y2="10"></line>
+            <line x1="14" y1="10" x2="16" y2="10"></line>
+            <line x1="8" y1="14" x2="10" y2="14"></line>
+            <line x1="14" y1="14" x2="16" y2="14"></line>
+            <line x1="8" y1="18" x2="16" y2="18"></line>
+          </svg>
+          <span class="text-[10px] font-medium mt-0.5">Інструменти</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Non-blocking Toast Message (no alert/confirm) -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
+      <div id="toast-text" class="px-4 py-2 rounded-xl bg-slate-900/95 dark:bg-slate-100/95 text-white dark:text-slate-900 text-xs font-semibold shadow-lg border border-slate-700 dark:border-slate-300"></div>
+    </div>
+
+    <!-- Custom Confirm Modal -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm px-4">
+      <div class="w-full max-w-xs rounded-2xl bg-white dark:bg-slatecard border border-slate-200 dark:border-slate-700 p-4 space-y-3 shadow-2xl">
+        <div id="confirm-title" class="text-sm font-bold text-slate-900 dark:text-white">Підтвердження</div>
+        <p id="confirm-desc" class="text-xs text-slate-600 dark:text-slate-300"></p>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button id="confirm-cancel" type="button" class="touch-btn rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold">Скасувати</button>
+          <button id="confirm-ok" type="button" class="touch-btn rounded-xl bg-rose-500 text-white text-xs font-semibold">Підтвердити</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'uav_lobaryov_course_v1';
+
+      const defaultState = {
+        theme: 'dark',
+        activeTab: 'roadmap',
+        activeLecture: 1,
+        activeSubtopic: '1.1',
+        activePracticeTab: 'checklist',
+        completedSubtopics: [],
+        safetyChecks: [],
+        simSessions: [],
+        simMode: 'Angle',
+        quizAnswers: {}
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { ...defaultState };
+          const parsed = JSON.parse(raw);
+          return { ...defaultState, ...parsed };
+        } catch (e) {
+          return { ...defaultState };
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          console.warn('localStorage недоступний', e);
+        }
+      }
+
+      // Data: Roadmap (6 stages)
+      const STAGES = [
+        {
+          id: 1,
+          title: 'Етап 1. Фізика польоту мультироторів, класифікація коптерів та пілотування в симуляторах',
+          status: 'ready',
+          desc: 'Схеми квадро-, гекса-, окто-, X8; True-X, Deadcat; 4 канали, CW/CCW; Ground Effect, VRS, Propwash, Translational Lift; 30–50 год у Velocidrone, Liftoff, Uncrashed (Angle → Acro).'
+        },
+        {
+          id: 2,
+          title: 'Етап 2. Апаратна архітектура, силова установка та збірка квадрокоптера',
+          status: 'ready',
+          desc: 'BLDC Outrunner 12N14P, KV, пропелери; 4-в-1 ESC (BLHeli_32/AM32/Bluejay, DShot600, Bidirectional DShot, Low-ESR 1000 µF); LiPo та Li-Ion 18650/21700 (6S1P–6S3P); STM32 F405/F722/H743; IMU/барометри; ELRS/Crossfire, відео, u-blox M9N/M10; пайка, мультиметр, Smoke Stopper.'
+        },
+        {
+          id: 3,
+          title: 'Етап 3. Прошивки автопілотів (Betaflight / INAV / ArduCopter), фільтрація та ПІД-регулювання',
+          status: 'pending',
+          desc: 'UART, CRSF, Bidirectional DShot, RPM-фільтрація, Blackbox, FFT, Notch, P/I/D/FeedForward, GPS Rescue / RTH.'
+        },
+        {
+          id: 4,
+          title: 'Етап 4. Радіозв’язок, відеолінії та основи РЕБ/РЕР',
+          status: 'pending',
+          desc: '433, 868/915 МГц, 1.2/2.4/5.8 ГГц, зона Френеля, лінійна/RHCP/LHCP, Link Budget, ELRS LoRa/FHSS, MAVLink, SDR/TinySA.'
+        },
+        {
+          id: 5,
+          title: 'Етап 5. Embedded-розробка, схемотехніка PCB та бортові обчислення',
+          status: 'pending',
+          desc: 'KiCad/Altium, DC-DC, LC-фільтри, STM32 C/C++, DMA/SPI/UART/DroneCAN/ChibiOS/FreeRTOS, кватерніони, фільтр Маджвіка, EKF3, Raspberry Pi/NVIDIA Jetson, VIO/Optical Flow.'
+        },
+        {
+          id: 6,
+          title: 'Етап 6. Стендові та льотні випробування, валідація',
+          status: 'pending',
+          desc: 'Моторні стенди (тяга, струм, г/Вт), SITL/HIL, передпольотні чеклісти, протоколи обльоту, постпольотний аналіз телеметрії.'
+        }
+      ];
+
+      // Data: Safety Checklist (7 rules)
+      const SAFETY_RULES = [
+        { id: 1, title: 'Шліфування торців карбону (P400–P600) у воді', desc: 'Карбон проводить струм і перерізає ізоляцію дротів; шліфування у воді захищає від струмопровідного пилу.' },
+        { id: 2, title: 'Синій фіксатор різьби Loctite 243 тільки на металі', desc: 'Наносити лише на металеві різьбові з’єднання. Ніколи на пластик — він руйнує полімер.' },
+        { id: 3, title: 'Контроль довжини гвинтів моторів (зазор 1–2 мм)', desc: 'Візуально перевірити, що гвинт не торкається обмоток статора під основою мотора.' },
+        { id: 4, title: 'Пайка силових дротів 380–400°C (Sn63Pb37) + конденсатор', desc: 'Короткі ізольовані ніжки Low-ESR конденсатора 1000 µF (35V/50V) максимально близько до майданчиків ESC.' },
+        { id: 5, title: 'Нумерація моторів у Betaflight та напрямок обертання', desc: '1 — задній правий, 2 — передній правий, 3 — задній лівий, 4 — передній лівий; перевірити Props In або Props Out.' },
+        { id: 6, title: 'Продзвонювання мультиметром контактів + і − XT60', desc: 'Короткий імпульс (заряд конденсатора) і тиша — норма. Постійний писк означає коротке замикання.' },
+        { id: 7, title: 'Перше подання живлення через Smoke Stopper', desc: 'Обмежувач струму врятує польотний контролер і ESC при помилці монтажу.' }
+      ];
+
+      // Data: Quiz (8 questions)
+      const QUIZ = [
+        {
+          q: '1. Як правильно виходити з режиму вихрового кільця (VRS)?',
+          opts: ['Різко додати газ вертикально вгору', 'Вийти вбік через Roll або Pitch, а потім додати газ', 'Повністю вимкнути мотори'],
+          correct: 1,
+          exp: 'Додавання газу вертикально лише посилює рециркуляцію вихору. Потрібно зміститися вбік у чистий потік.'
+        },
+        {
+          q: '2. Для чого сусідні мотори на квадрокоптері обертаються в різні боки (CW/CCW)?',
+          opts: ['Щоб зменшити шум', 'Щоб компенсувати реактивний момент навколо осі Yaw', 'Щоб економити батарею'],
+          correct: 1,
+          exp: 'За третім законом Ньютона протилежні напрямки обертання взаємно компенсують крутний момент корпусу.'
+        },
+        {
+          q: '3. Що означає маркування двигуна 12N14P?',
+          opts: ['12 В живлення, 14 А струм', '12 зубців статора і 14 магнітних полюсів ротора', '12 см діаметр, 14 пропелер'],
+          correct: 1,
+          exp: 'Кількість магнітних полюсів (14) використовується для точного розрахунку eRPM у Bidirectional DShot.'
+        },
+        {
+          q: '4. Як підключаються лінії UART між приймачем ELRS і польотним контролером?',
+          opts: ['TX→TX та RX→RX', 'Перехресно: TX→RX та RX→TX', 'Лише через один провід'],
+          correct: 1,
+          exp: 'Передавач одного пристрою (TX) завжди під’єднується до приймача іншого (RX).'
+        },
+        {
+          q: '5. Який безпечний поріг посадки для однієї комірки LiPo та Li-Ion?',
+          opts: ['LiPo 3.50 В, Li-Ion 2.80–3.00 В', 'Обидва 3.00 В', 'LiPo 3.00 В, Li-Ion 3.70 В'],
+          correct: 0,
+          exp: 'LiPo деградує при глибокому розряді під навантаженням нижче 3.50 В, тоді як Li-Ion допускає 2.80–3.00 В.'
+        },
+        {
+          q: '6. Яку роль виконує Low-ESR конденсатор 1000 µF на вході ESC?',
+          opts: ['Збільшує ємність батареї вдвічі', 'Гасить піки напруги (Active Braking) та захищає електроніку', 'Підсилює сигнал відеопередавача'],
+          correct: 1,
+          exp: 'Конденсатор з низьким ESR згладжує стрибки напруги при різкому гальмуванні моторів.'
+        },
+        {
+          q: '7. Що є обов’язковим перед найпершим підключенням акумулятора до зібраного дрона?',
+          opts: ['Одразу вдягнути пропелери', 'Перевірити XT60 мультиметром і увімкнути через Smoke Stopper', 'Увімкнути максимум потужності VTX'],
+          correct: 1,
+          exp: 'Продзвонювання XT60 виявляє пряме КЗ, а Smoke Stopper обмежує струм при першому старті.'
+        },
+        {
+          q: '8. Яка ключова перевага мікроконтролера STM32F722 перед STM32F405?',
+          opts: ['Апаратна інверсія на всіх UART і вища тактова частота (216 МГц)', 'Більший обсяг Flash-пам’яті (2 МБ)', 'Вбудований GNSS-приймач'],
+          correct: 0,
+          exp: 'F722 має 216 МГц і вбудовану інверсію UART, але менший Flash (512 КБ проти 1 МБ у F405).'
+        }
+      ];
+
+      // Data: Flashcards (10)
+      const FLASHCARDS = [
+        { term: 'VRS (Вихрове кільце)', def: 'Небезпечний стан, коли коптер знижується у власний турбулентний потік. Вихід — через Roll/Pitch убік.' },
+        { term: 'Ground Effect', def: 'Повітряна подушка при польоті на висоті менше 1 діаметра гвинта над землею — тяга росте, потрібне плавне гасіння газу.' },
+        { term: 'Propwash', def: 'Вібрації при різкому поверненні дрона у власний збурений слід повітря під час маневрів.' },
+        { term: '12N14P', def: 'Конфігурація безколекторного двигуна: 12 зубців статора (N) та 14 магнітних полюсів ротора (P).' },
+        { term: 'KV двигуна', def: 'Кількість обертів за хвилину (об/хв) без навантаження на 1 Вольт прикладеної напруги.' },
+        { term: 'Bidirectional DShot', def: 'Двосторонній цифровий протокол ESC ↔ FC, що повертає дані eRPM для RPM-фільтрації.' },
+        { term: 'UART TX ↔ RX', def: 'Послідовна шина обміну даними. Проводи завжди з’єднуються перехресно: передавач до приймача.' },
+        { term: 'Low-ESR 1000 µF', def: 'Електролітичний конденсатор із низьким внутрішнім опором на вході ESC (35V/50V) для гасіння піків напруги.' },
+        { term: 'Smoke Stopper', def: 'Запобіжний адаптер з обмеженням струму, який обов’язково ставиться при першому ввімкненні дрона.' },
+        { term: 'Li-Ion 6S2P (P45B)', def: '21.6 В ном., 25.2 В макс., 9.0 А·год, 194.4 Вт·год, макс. струм 90 А (для тривалого польоту).' }
+      ];
+
+      // Utilities
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        const txt = document.getElementById('toast-text');
+        txt.textContent = msg;
+        el.classList.remove('opacity-0');
+        el.classList.add('opacity-100');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => {
+          el.classList.remove('opacity-100');
+          el.classList.add('opacity-0');
+        }, 2200);
+      }
+
+      let confirmCallback = null;
+      function openConfirm(title, desc, onOk) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-desc').textContent = desc;
+        confirmCallback = onOk;
+        const m = document.getElementById('confirm-modal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+      document.getElementById('confirm-cancel').addEventListener('click', () => {
+        const m = document.getElementById('confirm-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+        confirmCallback = null;
+      });
+      document.getElementById('confirm-ok').addEventListener('click', () => {
+        const m = document.getElementById('confirm-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+        if (typeof confirmCallback === 'function') confirmCallback();
+        confirmCallback = null;
+      });
+
+      function videoButton(url, label) {
+        return `
+          <a href="${url}" target="_blank" rel="noopener noreferrer"
+             class="touch-btn flex items-center justify-between gap-2 rounded-xl bg-rose-500/10 border border-rose-500/30 px-3.5 py-2.5 text-xs font-semibold text-rose-700 dark:text-rose-300 active:scale-[0.99] transition">
+            <span class="flex items-center gap-2 min-w-0">
+              <svg class="w-4 h-4 shrink-0 text-rose-500" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/>
+              </svg>
+              <span class="truncate">${label}</span>
+            </span>
+            <span class="text-[10px] font-mono opacity-80 shrink-0">YouTube ↗</span>
+          </a>`;
+      }
+
+      // Theme
+      function applyTheme() {
+        const html = document.documentElement;
+        const meta = document.getElementById('meta-theme-color');
+        if (state.theme === 'dark') {
+          html.classList.add('dark');
+          if (meta) meta.setAttribute('content', '#0f172a');
+        } else {
+          html.classList.remove('dark');
+          if (meta) meta.setAttribute('content', '#f1f5f9');
+        }
+      }
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        applyTheme();
+      });
+
+      // Global Progress
+      function getSimHours() {
+        return state.simSessions.reduce((sum, s) => sum + (Number(s.hours) || 0), 0);
+      }
+
+      function updateProgressUI() {
+        const subDone = state.completedSubtopics.length;
+        const safeDone = state.safetyChecks.length;
+        const simH = getSimHours();
+        const simPct = Math.min(1, simH / 30);
+
+        const totalPct = Math.round(((subDone / 8) * 0.5 + (safeDone / 7) * 0.3 + simPct * 0.2) * 100);
+        document.getElementById('global-progress-text').textContent = `${totalPct}%`;
+        document.getElementById('global-progress-bar').style.width = `${totalPct}%`;
+        document.getElementById('stat-lessons').textContent = `${subDone}/8`;
+        document.getElementById('stat-safety').textContent = `${safeDone}/7`;
+        document.getElementById('stat-sim').textContent = `${simH.toFixed(1)} г`;
+      }
+
+      // Tab Switching
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        saveState();
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        const activePanel = document.getElementById(`tab-${tabName}`);
+        if (activePanel) activePanel.classList.remove('hidden');
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const isActive = btn.dataset.tab === tabName;
+          btn.classList.toggle('text-sky-600', isActive);
+          btn.classList.toggle('dark:text-sky-400', isActive);
+          btn.classList.toggle('bg-sky-500/10', isActive);
+          btn.classList.toggle('text-slate-500', !isActive);
+          btn.classList.toggle('dark:text-slate-400', !isActive);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Render Roadmap
+      function renderRoadmap() {
+        const container = document.getElementById('roadmap-stages');
+        container.innerHTML = STAGES.map(st => {
+          const isReady = st.status === 'ready';
+          return `
+            <article class="rounded-2xl bg-white dark:bg-slatecard border border-slate-200 dark:border-slate-700/70 p-4 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold ${
+                  isReady
+                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30'
+                    : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-700'
+                }">
+                  <span class="w-1.5 h-1.5 rounded-full ${isReady ? 'bg-emerald-500' : 'bg-slate-400'}"></span>
+                  ${isReady ? 'Готово' : 'Очікує розробки'}
+                </span>
+                <span class="font-mono text-[11px] text-slate-400">0${st.id}/06</span>
+              </div>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white leading-snug">${st.title}</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${st.desc}</p>
+              ${isReady ? `
+                <button type="button" data-open-lecture="${st.id}" class="open-lecture-btn touch-btn w-full rounded-xl bg-sky-500 text-slate-950 font-semibold text-xs active:scale-[0.98] transition">
+                  Відкрити Лекцію ${st.id} →
+                </button>` : ''}
+            </article>
+          `;
+        }).join('');
+
+        container.querySelectorAll('.open-lecture-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const lec = Number(btn.dataset.openLecture);
+            state.activeLecture = lec;
+            state.activeSubtopic = lec === 1 ? '1.1' : '2.1';
+            saveState();
+            renderLectures();
+            switchTab('lectures');
+          });
+        });
+      }
+
+      // Lecture Content Builders
+      const SUBTOPICS = {
+        1: ['1.1', '1.2', '1.3'],
+        2: ['2.1', '2.2', '2.3', '2.4', '2.5']
+      };
+
+      function buildSubtopicHTML(code) {
+        switch (code) {
+          case '1.1':
+            return `
+              <div class="space-y-3">
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">1.1. БПЛА vs БАС та класифікація коптерів</h2>
+                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  <strong>БПЛА</strong> — це сам літальний апарат (як <em>автомобіль</em>), тоді як <strong>БАС</strong> — це вся система: дрон + пульт керування + відеошолом/станція + акумулятори + канал зв’язку (як <em>автомобіль, дороги, водій і АЗС</em>).
+                </p>
+                <div class="rounded-xl bg-slate-100 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 p-3 space-y-2 text-xs">
+                  <div class="font-semibold text-sky-600 dark:text-sky-400">Класифікація (за Quan Quan «Introduction to Multicopter Design and Control»)</div>
+                  <ul class="space-y-1.5 text-slate-700 dark:text-slate-300">
+                    <li>• <strong class="font-mono">Tiny Whoop (65–75 мм)</strong> — захищені пропелери, безпечні польоти у приміщенні.</li>
+                    <li>• <strong class="font-mono">Cinewhoop (2.5"–3.5")</strong> — стабільна зйомка біля людей та об’єктів.</li>
+                    <li>• <strong class="font-mono">5" FPV Freestyle/Racing</strong> — тягоозброєність <strong>6:1–10:1</strong>, режим <em>Acro</em>.</li>
+                    <li>• <strong class="font-mono">DJI Mavic / Autel</strong> — складані платформи з автоматичною стабілізацією та GNSS.</li>
+                    <li>• <strong class="font-mono">Long-Range (7"–10")</strong> — висока енергоефективність на Li-Ion 21700.</li>
+                    <li>• <strong class="font-mono">Важкі носії (10"–15"+)</strong> — гекса-, октокоптери та схеми <strong>X8</strong> (резервування тяги).</li>
+                  </ul>
+                </div>
+                ${videoButton('https://www.youtube.com/watch?v=sfohRjv3Fyk', 'Є-Дрон — Класифікація та будова дронів')}
+              </div>`;
+
+          case '1.2':
+            return `
+              <div class="space-y-3">
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">1.2. Механіка польоту — інтерактивна схема QUAD X</h2>
+                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Вигляд зверху, конфігурація <strong>Props In</strong> (ніс і камера спрямовані вгору). Натискай режими, щоб побачити, як змінюється тяга моторів.
+                </p>
+
+                <!-- Mode Buttons -->
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button type="button" data-qmode="hover" class="quad-mode-btn touch-btn rounded-xl text-[11px] font-semibold border transition">Висіння</button>
+                  <button type="button" data-qmode="throttle" class="quad-mode-btn touch-btn rounded-xl text-[11px] font-semibold border transition">Газ ↑</button>
+                  <button type="button" data-qmode="pitch" class="quad-mode-btn touch-btn rounded-xl text-[11px] font-semibold border transition">Тангаж (вперед)</button>
+                  <button type="button" data-qmode="roll" class="quad-mode-btn touch-btn rounded-xl text-[11px] font-semibold border transition col-span-1">Крен (праворуч)</button>
+                  <button type="button" data-qmode="yaw" class="quad-mode-btn touch-btn rounded-xl text-[11px] font-semibold border transition col-span-2">Рискання (праворуч)</button>
+                </div>
+
+                <!-- Interactive SVG QUAD X -->
+                <div class="rounded-2xl bg-slate-900 border border-slate-700 p-3 flex flex-col items-center">
+                  <svg id="quad-svg" viewBox="0 0 320 260" class="w-full max-w-[300px] h-auto">
+                    <!-- Forward Arrow -->
+                    <path d="M160 12 L150 28 L170 28 Z" fill="#38bdf8"/>
+                    <text x="160" y="42" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="monospace">НІС / КАМЕРА ↑</text>
+
+                    <!-- Frame X arms -->
+                    <line x1="78" y1="78" x2="242" y2="202" stroke="#475569" stroke-width="10" stroke-linecap="round"/>
+                    <line x1="242" y1="78" x2="78" y2="202" stroke="#475569" stroke-width="10" stroke-linecap="round"/>
+
+                    <!-- Center FC -->
+                    <rect x="134" y="114" width="52" height="52" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+                    <text x="160" y="138" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="bold" font-family="monospace">FC</text>
+                    <text x="160" y="151" text-anchor="middle" fill="#38bdf8" font-size="8" font-family="monospace">Props In</text>
+
+                    <!-- M4 Front Left CW -->
+                    <g id="motor-m4">
+                      <circle cx="78" cy="78" r="30" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+                      <circle class="rotor-cw" cx="78" cy="78" r="21" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="10 6"/>
+                      <text x="78" y="75" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="bold" font-family="monospace">M4</text>
+                      <text x="78" y="88" text-anchor="middle" fill="#38bdf8" font-size="9" font-family="monospace">CW ↻</text>
+                    </g>
+
+                    <!-- M2 Front Right CCW -->
+                    <g id="motor-m2">
+                      <circle cx="242" cy="78" r="30" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+                      <circle class="rotor-ccw" cx="242" cy="78" r="21" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="10 6"/>
+                      <text x="242" y="75" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="bold" font-family="monospace">M2</text>
+                      <text x="242" y="88" text-anchor="middle" fill="#38bdf8" font-size="9" font-family="monospace">CCW ↺</text>
+                    </g>
+
+                    <!-- M3 Rear Left CCW -->
+                    <g id="motor-m3">
+                      <circle cx="78" cy="202" r="30" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+                      <circle class="rotor-ccw" cx="78" cy="202" r="21" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="10 6"/>
+                      <text x="78" y="199" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="bold" font-family="monospace">M3</text>
+                      <text x="78" y="212" text-anchor="middle" fill="#38bdf8" font-size="9" font-family="monospace">CCW ↺</text>
+                    </g>
+
+                    <!-- M1 Rear Right CW -->
+                    <g id="motor-m1">
+                      <circle cx="242" cy="202" r="30" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+                      <circle class="rotor-cw" cx="242" cy="202" r="21" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="10 6"/>
+                      <text x="242" y="199" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="bold" font-family="monospace">M1</text>
+                      <text x="242" y="212" text-anchor="middle" fill="#38bdf8" font-size="9" font-family="monospace">CW ↻</text>
+                    </g>
+                  </svg>
+
+                  <!-- Power Bars -->
+                  <div class="w-full grid grid-cols-2 gap-x-4 gap-y-2 mt-2 text-[11px] font-mono text-slate-300">
+                    <div>
+                      <div class="flex justify-between"><span>M4 (CW)</span><span id="pwr-txt-m4">50%</span></div>
+                      <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden mt-0.5"><div id="pwr-bar-m4" class="h-full bg-sky-400 transition-all duration-300" style="width:50%"></div></div>
+                    </div>
+                    <div>
+                      <div class="flex justify-between"><span>M2 (CCW)</span><span id="pwr-txt-m2">50%</span></div>
+                      <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden mt-0.5"><div id="pwr-bar-m2" class="h-full bg-sky-400 transition-all duration-300" style="width:50%"></div></div>
+                    </div>
+                    <div>
+                      <div class="flex justify-between"><span>M3 (CCW)</span><span id="pwr-txt-m3">50%</span></div>
+                      <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden mt-0.5"><div id="pwr-bar-m3" class="h-full bg-sky-400 transition-all duration-300" style="width:50%"></div></div>
+                    </div>
+                    <div>
+                      <div class="flex justify-between"><span>M1 (CW)</span><span id="pwr-txt-m1">50%</span></div>
+                      <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden mt-0.5"><div id="pwr-bar-m1" class="h-full bg-sky-400 transition-all duration-300" style="width:50%"></div></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="quad-explanation" class="rounded-xl bg-sky-500/10 border border-sky-500/30 p-3 text-xs text-slate-700 dark:text-slate-200 leading-relaxed"></div>
+
+                ${videoButton('https://www.youtube.com/watch?v=uB4J984oxuw', 'Є-Дрон — Фізика польоту та керування')}
+              </div>`;
+
+          case '1.3':
+            return `
+              <div class="space-y-3">
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">1.3. Чотири критичні явища та симулятор</h2>
+                <div class="space-y-2">
+                  <details open class="rounded-xl bg-slate-100 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 p-3">
+                    <summary class="text-xs font-bold text-slate-900 dark:text-white cursor-pointer">1. Ground Effect (Ефект землі)</summary>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">Виникає на висоті <strong>&lt; 1 діаметра гвинта</strong> від поверхні: потік стискається, створюючи додаткову підйомну силу («повітряну подушку»).</p>
+                  </details>
+                  <details class="rounded-xl bg-amber-500/10 border border-amber-500/40 p-3">
+                    <summary class="text-xs font-bold text-amber-700 dark:text-amber-400 cursor-pointer">2. VRS (Вихрове кільце) — Увага!</summary>
+                    <p class="text-xs text-slate-700 dark:text-slate-200 mt-1.5 leading-relaxed">При швидкому вертикальному зниженні коптер потрапляє у власний вихор і втрачає тягу. <strong>Не додавай газ вертикально!</strong> Вихід: зсунь дрон убік через <em>Roll</em> або <em>Pitch</em> у чистий потік, потім додавай газ.</p>
+                  </details>
+                  <details class="rounded-xl bg-slate-100 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 p-3">
+                    <summary class="text-xs font-bold text-slate-900 dark:text-white cursor-pointer">3. Propwash</summary>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">Вібрації/осциляції корпусу при входженні у власний турбулентний слід після різкого виходу з піке або розвороту.</p>
+                  </details>
+                  <details class="rounded-xl bg-slate-100 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 p-3">
+                    <summary class="text-xs font-bold text-slate-900 dark:text-white cursor-pointer">4. Translational Lift</summary>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">Збільшення ефективності гвинтів під час горизонтального польоту завдяки постійному припливу свіжого незбуреного повітря.</p>
+                  </details>
+                </div>
+
+                <div class="rounded-xl bg-sky-500/10 border border-sky-500/30 p-3 space-y-1.5 text-xs text-slate-700 dark:text-slate-200">
+                  <div class="font-bold text-sky-700 dark:text-sky-300">Програма симулятора (30–50 годин)</div>
+                  <p>• <strong>Mode 2:</strong> лівий стик — <span class="font-mono">Throttle + Yaw</span>, правий — <span class="font-mono">Pitch + Roll</span>.</p>
+                  <p>• Етапи: <strong>Angle</strong> (стабілізація) → <strong>Acro</strong> (ручний режим без автовирівнювання).</p>
+                  <p>• Симулятори: Velocidrone, Liftoff, Uncrashed.</p>
+                </div>
+
+                <div class="space-y-2">
+                  ${videoButton('https://www.youtube.com/watch?v=3ZPLDRFWsD8', 'Є-Дрон — Аеродинамічні явища')}
+                  ${videoButton('https://www.youtube.com/watch?v=6BockiWs7fw', 'Maysterfly — Тренування в симуляторі')}
+                </div>
+              </div>`;
+
+          case '2.1':
+            return `
+              <div class="space-y-3">
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">2.1. ВМГ: BLDC Outrunner, KV та пропелери</h2>
+                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Маркування <strong>12N14P</strong> означає <strong>12 зубців статора</strong> і <strong>14 магнітних полюсів ротора</strong> — це значення потрібне для точного розрахунку eRPM у <em>Bidirectional DShot</em>.
+                </p>
+                <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+                  <table class="w-full text-xs text-left">
+                    <thead class="bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-[11px]">
+                      <tr>
+                        <th class="p-2.5">Двигун</th>
+                        <th class="p-2.5">KV</th>
+                        <th class="p-2.5">6S (22.2 В)</th>
+                        <th class="p-2.5">Гвинт</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 dark:divide-slate-800 font-mono text-[11px] bg-white dark:bg-slatecard">
+                      <tr><td class="p-2.5 font-bold">2207</td><td class="p-2.5">1850KV</td><td class="p-2.5 text-sky-600 dark:text-sky-400">41 070 об/хв</td><td class="p-2.5">5"</td></tr>
+                      <tr><td class="p-2.5 font-bold">2807</td><td class="p-2.5">1300KV</td><td class="p-2.5 text-sky-600 dark:text-sky-400">28 860 об/хв</td><td class="p-2.5">7"</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="rounded-xl bg-slate-100 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 p-3 text-xs space-y-1.5 text-slate-700 dark:text-slate-300">
+                  <div class="font-semibold text-slate-900 dark:text-white">Розшифрування пропелерів:</div>
+                  <p>• <span class="font-mono font-bold text-sky-600 dark:text-sky-400">51466</span> — діаметр 5.1", крок 4.66".</p>
+                  <p>• <span class="font-mono font-bold text-sky-600 dark:text-sky-400">7×3.5×3</span> — діаметр 7", крок 3.5", 3 лопаті.</p>
+                </div>
+                ${videoButton('https://www.youtube.com/watch?v=hLtEWlq-7uY', 'Є-Дрон — Двигуни та пропелери')}
+              </div>`;
+
+          case '2.2':
+            return `
+              <div class="space-y-3">
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">2.2. Електронний стек: 4-в-1 ESC та FC</h2>
+                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  <strong>4-в-1 ESC</strong> (прошивки <em>BLHeli_32 / AM32 / Bluejay</em>) використовує протокол <strong>DShot600</strong> (для PID loop 8 кГц) і <strong>Bidirectional DShot</strong> для RPM-фільтрації. На вході обов’язково паяється <strong>Low-ESR конденсатор 1000 µF (35V/50V)</strong> для гасіння піків Active Braking.
+                </p>
+                <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+                  <table class="w-full text-xs text-left">
+                    <thead class="bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-[10px]">
+                      <tr>
+                        <th class="p-2">MCU (FC)</th>
+                        <th class="p-2">Частота</th>
+                        <th class="p-2">Flash</th>
+                        <th class="p-2">Особливість</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 dark:divide-slate-800 text-[11px] bg-white dark:bg-slatecard">
+                      <tr><td class="p-2 font-mono font-bold">F405RGT6</td><td class="p-2 font-mono">168 МГц</td><td class="p-2 font-mono">1 МБ</td><td class="p-2">Баланс ціни</td></tr>
+                      <tr><td class="p-2 font-mono font-bold">F722RET6</td><td class="p-2 font-mono">216 МГц</td><td class="p-2 font-mono">512 КБ</td><td class="p-2">Апар. інверсія UART</td></tr>
+                      <tr><td class="p-2 font-mono font-bold">H743VIT6</td><td class="p-2 font-mono">480 МГц</td><td class="p-2 font-mono">2 МБ</td><td class="p-2">Макс. ресурс / Ardu</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="rounded-xl bg-slate-100 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 p-3 text-xs space-y-1 text-slate-700 dark:text-slate-300">
+                  <p>• <strong>IMU / Гіроскоп:</strong> <span class="font-mono">ICM-42688-P</span> (шина SPI 8 кГц).</p>
+                  <p>• <strong>Барометр:</strong> <span class="font-mono">DPS310 / BMP280</span> — обов’язково прикривати поролоном від потоку повітря.</p>
+                  <p>• <strong>Живлення периферії:</strong> вбудовані стабілізатори <strong>BEC 5V</strong> та <strong>9V/10V</strong>.</p>
+                </div>
+                ${videoButton('https://www.youtube.com/watch?v=yJxMRLE3dVI', 'recopter — Стек, FC та ESC')}
+              </div>`;
+
+          case '2.3':
+            return `
+              <div class="space-y-3">
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">2.3. Акумулятори LiPo проти Li-Ion 21700</h2>
+                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  <strong>LiPo</strong> — «спринтер» (висока токовіддача 75C–150C для фристайлу). <strong>Li-Ion 21700</strong> — «марафонець» (~220–260 Вт·год/кг для дальнього польоту).
+                </p>
+                <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+                  <table class="w-full text-xs text-left">
+                    <thead class="bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-[10px]">
+                      <tr>
+                        <th class="p-2">Параметр (1S)</th>
+                        <th class="p-2">LiPo</th>
+                        <th class="p-2">Li-Ion 21700</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 dark:divide-slate-800 font-mono text-[11px] bg-white dark:bg-slatecard">
+                      <tr><td class="p-2 font-sans">Номінал</td><td class="p-2">3.70 В</td><td class="p-2">3.60 В</td></tr>
+                      <tr><td class="p-2 font-sans">Повний заряд</td><td class="p-2">4.20 В</td><td class="p-2">4.20 В</td></tr>
+                      <tr><td class="p-2 font-sans">Поріг посадки</td><td class="p-2 text-amber-600 dark:text-amber-400">3.50 В</td><td class="p-2 text-amber-600 dark:text-amber-400">2.80–3.00 В</td></tr>
+                      <tr><td class="p-2 font-sans">Зберігання</td><td class="p-2">3.80–3.85 В</td><td class="p-2">3.60–3.70 В</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="rounded-xl bg-sky-500/10 border border-sky-500/30 p-3 text-xs space-y-1 text-slate-700 dark:text-slate-200">
+                  <div class="font-bold text-sky-700 dark:text-sky-300">Приклад: 6S2P на Molicel INR-21700-P45B</div>
+                  <p class="font-mono text-[11px]">21.6 В ном. · 25.2 В макс. · 9.0 А·год · 194.4 Вт·год · 90 А</p>
+                </div>
+                <button type="button" id="goto-bat-calc" class="touch-btn w-full rounded-xl bg-sky-500 text-slate-950 text-xs font-semibold active:scale-[0.98] transition">
+                  Відкрити калькулятор батареї →
+                </button>
+                ${videoButton('https://www.youtube.com/watch?v=ihgYXcqlXcc', 'Є-Дрон — LiPo та Li-Ion акумулятори')}
+              </div>`;
+
+          case '2.4':
+            return `
+              <div class="space-y-3">
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">2.4. Периферія та інтерактивна схема підключення</h2>
+                <p class="text-xs text-slate-600 dark:text-slate-300">Натисни на будь-який блок схеми, щоб переглянути правила підключення.</p>
+
+                <div class="rounded-2xl bg-slate-900 border border-slate-700 p-2.5">
+                  <svg id="wiring-svg" viewBox="0 0 340 270" class="w-full h-auto">
+                    <!-- Connections -->
+                    <line x1="75" y1="45" x2="130" y2="45" stroke="#f59e0b" stroke-width="3"/>
+                    <line x1="170" y1="45" x2="215" y2="45" stroke="#f59e0b" stroke-width="3"/>
+                    <line x1="265" y1="70" x2="170" y2="120" stroke="#38bdf8" stroke-width="2.5"/>
+                    <line x1="85" y1="145" x2="130" y2="145" stroke="#10b981" stroke-width="2.5"/>
+                    <line x1="210" y1="145" x2="255" y2="145" stroke="#a855f7" stroke-width="2.5"/>
+                    <line x1="170" y1="170" x2="170" y2="210" stroke="#38bdf8" stroke-width="2.5"/>
+
+                    <!-- Battery -->
+                    <g class="svg-node" data-node="bat">
+                      <rect x="15" y="25" width="60" height="40" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+                      <text x="45" y="43" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="bold" font-family="monospace">АКБ 6S</text>
+                      <text x="45" y="55" text-anchor="middle" fill="#94a3b8" font-size="8" font-family="monospace">XT60</text>
+                    </g>
+
+                    <!-- Capacitor -->
+                    <g class="svg-node" data-node="cap">
+                      <rect x="115" y="25" width="70" height="40" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+                      <text x="150" y="43" text-anchor="middle" fill="#f8fafc" font-size="9" font-weight="bold" font-family="monospace">1000 µF</text>
+                      <text x="150" y="55" text-anchor="middle" fill="#94a3b8" font-size="8" font-family="monospace">Low-ESR</text>
+                    </g>
+
+                    <!-- ESC -->
+                    <g class="svg-node" data-node="esc">
+                      <rect x="215" y="25" width="110" height="45" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+                      <text x="270" y="44" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="bold" font-family="monospace">4-в-1 ESC</text>
+                      <text x="270" y="57" text-anchor="middle" fill="#94a3b8" font-size="7.5" font-family="monospace">VBAT/GND/S1–S4/CURR</text>
+                    </g>
+
+                    <!-- ELRS -->
+                    <g class="svg-node" data-node="elrs">
+                      <rect x="15" y="122" width="70" height="46" rx="8" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
+                      <text x="50" y="142" text-anchor="middle" fill="#34d399" font-size="10" font-weight="bold" font-family="monospace">ELRS</text>
+                      <text x="50" y="155" text-anchor="middle" fill="#94a3b8" font-size="7.5" font-family="monospace">CRSF · RX2/TX2</text>
+                    </g>
+
+                    <!-- FC -->
+                    <g class="svg-node" data-node="fc">
+                      <rect x="130" y="118" width="80" height="54" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+                      <text x="170" y="142" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="bold" font-family="monospace">FC</text>
+                      <text x="170" y="156" text-anchor="middle" fill="#38bdf8" font-size="7.5" font-family="monospace">STM32 + IMU</text>
+                    </g>
+
+                    <!-- VTX + Camera -->
+                    <g class="svg-node" data-node="vtx">
+                      <rect x="255" y="122" width="72" height="46" rx="8" fill="#1e293b" stroke="#a855f7" stroke-width="2"/>
+                      <text x="291" y="141" text-anchor="middle" fill="#c084fc" font-size="9.5" font-weight="bold" font-family="monospace">VTX + Cam</text>
+                      <text x="291" y="154" text-anchor="middle" fill="#94a3b8" font-size="7" font-family="monospace">9V/5V · OSD</text>
+                    </g>
+
+                    <!-- GNSS -->
+                    <g class="svg-node" data-node="gnss">
+                      <rect x="115" y="210" width="110" height="44" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+                      <text x="170" y="229" text-anchor="middle" fill="#38bdf8" font-size="9.5" font-weight="bold" font-family="monospace">GNSS M9N/M10</text>
+                      <text x="170" y="242" text-anchor="middle" fill="#94a3b8" font-size="7.5" font-family="monospace">RX3/TX3 · I2C</text>
+                    </g>
+                  </svg>
+                </div>
+
+                <div id="wiring-info" class="rounded-xl bg-sky-500/10 border border-sky-500/30 p-3 text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
+                  Натисни на блок схеми (наприклад, <strong>ELRS</strong>, <strong>VTX</strong> або <strong>GNSS</strong>), щоб побачити деталі підключення.
+                </div>
+
+                ${videoButton('https://www.youtube.com/watch?v=75SbiwqW7DM', 'Є-Дрон — Підключення периферії')}
+              </div>`;
+
+          case '2.5':
+            return `
+              <div class="space-y-3">
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">2.5. Лабораторний практикум: збірка та перший запуск</h2>
+                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Перед першим увімкненням акумулятора обов’язково пройди всі <strong>7 правил безпечної збірки та діагностики</strong> в інтерактивному чеклісті.
+                </p>
+                <button type="button" id="goto-checklist" class="touch-btn w-full rounded-xl bg-emerald-500 text-slate-950 text-xs font-semibold active:scale-[0.98] transition">
+                  Відкрити чекліст (7 правил) →
+                </button>
+                ${videoButton('https://www.youtube.com/watch?v=NlzVfn5iKSE', 'Є-Дрон — Збірка та перевірка дрона')}
+              </div>`;
+          default:
+            return '';
+        }
+      }
+
+      // Interactive QUAD X
+      const QUAD_MODES = {
+        hover: {
+          pwr: { m4: 50, m2: 50, m3: 50, m1: 50 },
+          dur: { m4: 1.4, m2: 1.4, m3: 1.4, m1: 1.4 },
+          text: '<strong>Висіння:</strong> усі 4 мотори дають однакову тягу (≈50%). Протилежні пари CW і CCW компенсують реактивний момент — дрон не обертається навколо осі Yaw.'
+        },
+        throttle: {
+          pwr: { m4: 85, m2: 85, m3: 85, m1: 85 },
+          dur: { m4: 0.65, m2: 0.65, m3: 0.65, m1: 0.65 },
+          text: '<strong>Газ ↑ (Throttle):</strong> усі 4 мотори синхронно збільшують оберти. Сумарна підйомна сила перевищує вагу — дрон набирає висоту.'
+        },
+        pitch: {
+          pwr: { m4: 35, m2: 35, m3: 75, m1: 75 },
+          dur: { m4: 1.9, m2: 1.9, m3: 0.8, m1: 0.8 },
+          text: '<strong>Тангаж вперед (Pitch):</strong> задні мотори (M3, M1) прискорюються, передні (M4, M2) сповільнюються. Ніс нахиляється вниз, вектор тяги штовхає дрон уперед.'
+        },
+        roll: {
+          pwr: { m4: 75, m2: 35, m3: 75, m1: 35 },
+          dur: { m4: 0.8, m2: 1.9, m3: 0.8, m1: 1.9 },
+          text: '<strong>Крен праворуч (Roll):</strong> ліві мотори (M4, M3) прискорюються, праві (M2, M1) сповільнюються. Коптер нахиляється й зміщується праворуч.'
+        },
+        yaw: {
+          pwr: { m4: 35, m2: 75, m3: 75, m1: 35 },
+          dur: { m4: 1.9, m2: 0.8, m3: 0.8, m1: 1.9 },
+          text: '<strong>Рискання праворуч (Yaw):</strong> за третім законом Ньютона пара CCW (M2, M3) прискорюється, а CW (M4, M1) сповільнюється — виникає момент обертання корпусу за годинниковою стрілкою.'
+        }
+      };
+
+      function setQuadMode(modeKey) {
+        const m = QUAD_MODES[modeKey] || QUAD_MODES.hover;
+        document.querySelectorAll('.quad-mode-btn').forEach(btn => {
+          const active = btn.dataset.qmode === modeKey;
+          btn.classList.toggle('bg-sky-500', active);
+          btn.classList.toggle('text-slate-950', active);
+          btn.classList.toggle('border-sky-500', active);
+          btn.classList.toggle('bg-slate-100', !active);
+          btn.classList.toggle('dark:bg-slate-800', !active);
+          btn.classList.toggle('text-slate-700', !active);
+          btn.classList.toggle('dark:text-slate-200', !active);
+          btn.classList.toggle('border-slate-300', !active);
+          btn.classList.toggle('dark:border-slate-700', !active);
+        });
+
+        ['m4', 'm2', 'm3', 'm1'].forEach(k => {
+          const val = m.pwr[k];
+          const bar = document.getElementById(`pwr-bar-${k}`);
+          const txt = document.getElementById(`pwr-txt-${k}`);
+          const group = document.getElementById(`motor-${k}`);
+          if (bar) {
+            bar.style.width = `${val}%`;
+            bar.className = `h-full transition-all duration-300 ${val >= 70 ? 'bg-emerald-400' : val <= 40 ? 'bg-amber-400' : 'bg-sky-400'}`;
+          }
+          if (txt) txt.textContent = `${val}%`;
+          if (group) {
+            const circle = group.querySelector('circle');
+            const rotor = group.querySelector('.rotor-cw, .rotor-ccw');
+            if (circle) circle.setAttribute('stroke', val >= 70 ? '#10b981' : val <= 40 ? '#f59e0b' : '#38bdf8');
+            if (rotor) rotor.style.setProperty('--spin-dur', `${m.dur[k]}s`);
+          }
+        });
+        const exp = document.getElementById('quad-explanation');
+        if (exp) exp.innerHTML = m.text;
+      }
+
+      // Interactive Wiring Info
+      const WIRING_TIPS = {
+        bat: '<strong>Акумулятор 6S (XT60):</strong> силова лінія товстим проводом (12–14 AWG). Завжди перевіряй полярність (+ червоний, − чорний) перед пайкою.',
+        cap: '<strong>Конденсатор Low-ESR 1000 µF (35V/50V):</strong> паяй максимально близько до контактів +/− ESC із короткими ізольованими ніжками.',
+        esc: '<strong>4-в-1 ESC:</strong> з’єднується з FC шлейфом (<span class="font-mono">VBAT, GND, S1–S4, CURR</span>). Прошивки: BLHeli_32 / AM32 / Bluejay.',
+        fc: '<strong>Польотний контролер (FC):</strong> STM32 (F405 / F722 / H743) + гіроскоп ICM-42688-P (SPI) + барометр DPS310/BMP280 (під поролоном).',
+        elrs: '<strong>Приймач ELRS / Crossfire:</strong> протокол CRSF. Живлення <span class="font-mono">5V/GND</span>, сигнал перехресно: <span class="font-mono">TX→RX2, RX→TX2</span>.',
+        vtx: '<strong>FPV-камера + VTX:</strong> відеосигнал <span class="font-mono">VIN → OSD → VOUT</span>; живлення від <span class="font-mono">9V/10V</span> або <span class="font-mono">5V BEC</span>. Керування: SmartAudio / IRC Tramp / MSP DisplayPort.',
+        gnss: '<strong>GNSS u-blox M9N / M10:</strong> протокол UBX на вільний UART (<span class="font-mono">TX→RX3, RX→TX3</span>). Компас — по шині I2C (<span class="font-mono">SDA/SCL</span>).'
+      };
+
+      function renderLectures() {
+        document.querySelectorAll('.lecture-tab-btn').forEach(btn => {
+          const active = Number(btn.dataset.lecture) === state.activeLecture;
+          btn.classList.toggle('bg-white', active);
+          btn.classList.toggle('dark:bg-slatebg', active);
+          btn.classList.toggle('text-sky-600', active);
+          btn.classList.toggle('dark:text-sky-400', active);
+          btn.classList.toggle('shadow-sm', active);
+          btn.classList.toggle('text-slate-600', !active);
+          btn.classList.toggle('dark:text-slate-400', !active);
+        });
+
+        const chips = SUBTOPICS[state.activeLecture];
+        if (!chips.includes(state.activeSubtopic)) state.activeSubtopic = chips[0];
+
+        const chipContainer = document.getElementById('subtopic-chips');
+        chipContainer.innerHTML = chips.map(code => {
+          const active = code === state.activeSubtopic;
+          const done = state.completedSubtopics.includes(code);
+          return `
+            <button type="button" data-sub="${code}" class="subtopic-chip touch-btn shrink-0 px-3.5 rounded-full text-xs font-mono font-semibold border flex items-center gap-1.5 transition ${
+              active
+                ? 'bg-sky-500 text-slate-950 border-sky-500'
+                : 'bg-white dark:bg-slatecard text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+            }">
+              <span>${code}</span>
+              ${done ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>' : ''}
+            </button>`;
+        }).join('');
+
+        chipContainer.querySelectorAll('.subtopic-chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeSubtopic = btn.dataset.sub;
+            saveState();
+            renderLectures();
+          });
+        });
+
+        const isDone = state.completedSubtopics.includes(state.activeSubtopic);
+        const contentEl = document.getElementById('lecture-content');
+        contentEl.innerHTML = `
+          <div class="rounded-2xl bg-white dark:bg-slatecard border border-slate-200 dark:border-slate-700/70 p-4 space-y-4">
+            ${buildSubtopicHTML(state.activeSubtopic)}
+            <div class="pt-3 border-t border-slate-200 dark:border-slate-800">
+              <button type="button" id="toggle-subtopic-done" class="touch-btn w-full rounded-xl text-xs font-semibold border flex items-center justify-center gap-2 transition active:scale-[0.98] ${
+                isDone
+                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/40'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border-slate-300 dark:border-slate-700'
+              }">
+                <span>${isDone ? '✓ Вивчено' : 'Позначити як вивчене'}</span>
+              </button>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('toggle-subtopic-done').addEventListener('click', () => {
+          const code = state.activeSubtopic;
+          if (state.completedSubtopics.includes(code)) {
+            state.completedSubtopics = state.completedSubtopics.filter(c => c !== code);
+          } else {
+            state.completedSubtopics.push(code);
+            showToast(`Підпункт ${code} позначено як вивчений`);
+          }
+          saveState();
+          updateProgressUI();
+          renderLectures();
+        });
+
+        // Wire subtopic-specific interactives
+        if (state.activeSubtopic === '1.2') {
+          setQuadMode('hover');
+          contentEl.querySelectorAll('.quad-mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => setQuadMode(btn.dataset.qmode));
+          });
+        }
+        if (state.activeSubtopic === '2.3') {
+          const btn = document.getElementById('goto-bat-calc');
+          if (btn) btn.addEventListener('click', () => switchTab('tools'));
+        }
+        if (state.activeSubtopic === '2.4') {
+          const info = document.getElementById('wiring-info');
+          contentEl.querySelectorAll('.svg-node').forEach(node => {
+            node.addEventListener('click', () => {
+              const key = node.dataset.node;
+              if (info && WIRING_TIPS[key]) info.innerHTML = WIRING_TIPS[key];
+            });
+          });
+        }
+        if (state.activeSubtopic === '2.5') {
+          const btn = document.getElementById('goto-checklist');
+          if (btn) btn.addEventListener('click', () => {
+            state.activePracticeTab = 'checklist';
+            saveState();
+            renderPracticeTabs();
+            switchTab('practice');
+          });
+        }
+      }
+
+      document.querySelectorAll('.lecture-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeLecture = Number(btn.dataset.lecture);
+          state.activeSubtopic = SUBTOPICS[state.activeLecture][0];
+          saveState();
+          renderLectures();
+        });
+      });
+
+      // Practice Tabs
+      function renderPracticeTabs() {
+        document.querySelectorAll('.practice-tab-btn').forEach(btn => {
+          const active = btn.dataset.practice === state.activePracticeTab;
+          btn.classList.toggle('bg-white', active);
+          btn.classList.toggle('dark:bg-slatebg', active);
+          btn.classList.toggle('text-sky-600', active);
+          btn.classList.toggle('dark:text-sky-400', active);
+          btn.classList.toggle('shadow-sm', active);
+          btn.classList.toggle('text-slate-600', !active);
+          btn.classList.toggle('dark:text-slate-400', !active);
+        });
+        document.querySelectorAll('.practice-panel').forEach(p => p.classList.add('hidden'));
+        const panel = document.getElementById(`practice-${state.activePracticeTab}`);
+        if (panel) panel.classList.remove('hidden');
+      }
+      document.querySelectorAll('.practice-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activePracticeTab = btn.dataset.practice;
+          saveState();
+          renderPracticeTabs();
+        });
+      });
+
+      // Safety Checklist
+      function renderSafety() {
+        const list = document.getElementById('safety-list');
+        const done = state.safetyChecks.length;
+        document.getElementById('checklist-progress-text').textContent = `${done}/7`;
+        document.getElementById('checklist-progress-bar').style.width = `${Math.round((done / 7) * 100)}%`;
+
+        list.innerHTML = SAFETY_RULES.map(r => {
+          const checked = state.safetyChecks.includes(r.id);
+          return `
+            <label class="flex items-start gap-3 rounded-2xl bg-white dark:bg-slatecard border p-3.5 cursor-pointer transition active:scale-[0.99] ${
+              checked ? 'border-emerald-500/50 bg-emerald-500/5 dark:bg-emerald-500/5' : 'border-slate-200 dark:border-slate-700/70'
+            }">
+              <input type="checkbox" data-rule="${r.id}" ${checked ? 'checked' : ''} class="mt-0.5 h-5 w-5 shrink-0 rounded accent-emerald-500 cursor-pointer" />
+              <div class="min-w-0">
+                <div class="text-xs font-bold ${checked ? 'text-emerald-700 dark:text-emerald-400 line-through' : 'text-slate-900 dark:text-white'}">${r.id}. ${r.title}</div>
+                <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">${r.desc}</p>
+              </div>
+            </label>
+          `;
+        }).join('');
+
+        list.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            const id = Number(cb.dataset.rule);
+            if (cb.checked) {
+              if (!state.safetyChecks.includes(id)) state.safetyChecks.push(id);
+            } else {
+              state.safetyChecks = state.safetyChecks.filter(x => x !== id);
+            }
+            saveState();
+            updateProgressUI();
+            renderSafety();
+          });
+        });
+      }
+
+      document.getElementById('reset-checklist-btn').addEventListener('click', () => {
+        openConfirm('Скинути чекліст?', 'Усі позначки правил безпеки буде знято.', () => {
+          state.safetyChecks = [];
+          saveState();
+          updateProgressUI();
+          renderSafety();
+          showToast('Чекліст скинуто');
+        });
+      });
+
+      // Simulator Tracker
+      function renderSim() {
+        const total = getSimHours();
+        document.getElementById('sim-total-badge').textContent = `${total.toFixed(1)} / 30 год`;
+        document.getElementById('sim-progress-bar').style.width = `${Math.min(100, Math.round((total / 50) * 100))}%`;
+
+        document.querySelectorAll('.sim-mode-btn').forEach(btn => {
+          const active = btn.dataset.simMode === state.simMode;
+          btn.classList.toggle('bg-amber-500', active);
+          btn.classList.toggle('text-slate-950', active);
+          btn.classList.toggle('border-amber-500', active);
+          btn.classList.toggle('bg-slate-100', !active);
+          btn.classList.toggle('dark:bg-slate-800', !active);
+          btn.classList.toggle('border-slate-300', !active);
+          btn.classList.toggle('dark:border-slate-700', !active);
+        });
+
+        const logEl = document.getElementById('sim-session-log');
+        if (!state.simSessions.length) {
+          logEl.innerHTML = `<p class="text-slate-500 dark:text-slate-400">Поки що немає записаних сесій.</p>`;
+        } else {
+          logEl.innerHTML = state.simSessions.slice().reverse().slice(0, 12).map(s => `
+            <div class="flex items-center justify-between rounded-xl bg-slate-100 dark:bg-slate-900/70 px-3 py-2">
+              <div class="flex items-center gap-2">
+                <span class="font-mono font-bold text-amber-600 dark:text-amber-400">+${Number(s.hours).toFixed(1)} г</span>
+                <span class="text-slate-700 dark:text-slate-200">${s.app}</span>
+                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${s.mode}</span>
+              </div>
+              <span class="text-[10px] font-mono text-slate-400">${s.date}</span>
+            </div>
+          `).join('');
+        }
+      }
+
+      function addSimSession(hours) {
+        const h = Number(hours);
+        if (!h || h <= 0) return;
+        const app = document.getElementById('sim-app-select').value || 'Velocidrone';
+        const d = new Date();
+        const date = `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}`;
+        state.simSessions.push({ hours: h, mode: state.simMode, app, date });
+        saveState();
+        updateProgressUI();
+        renderSim();
+        showToast(`+${h} год (${state.simMode}) додано`);
+      }
+
+      document.querySelectorAll('.sim-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.simMode = btn.dataset.simMode;
+          saveState();
+          renderSim();
+        });
+      });
+      document.querySelectorAll('.sim-add-btn').forEach(btn => {
+        btn.addEventListener('click', () => addSimSession(btn.dataset.addHours));
+      });
+      document.getElementById('sim-custom-add').addEventListener('click', () => {
+        const inp = document.getElementById('sim-custom-hours');
+        const val = parseFloat(inp.value);
+        if (val > 0) {
+          addSimSession(val);
+          inp.value = '';
+        }
+      });
+      document.getElementById('sim-clear-log').addEventListener('click', () => {
+        openConfirm('Очистити історію симулятора?', 'Усі записані години буде видалено.', () => {
+          state.simSessions = [];
+          saveState();
+          updateProgressUI();
+          renderSim();
+          showToast('Історію очищено');
+        });
+      });
+
+      // Quiz & Flashcards
+      function renderQuiz() {
+        const cont = document.getElementById('quiz-container');
+        cont.innerHTML = QUIZ.map((item, qi) => {
+          const picked = state.quizAnswers[qi];
+          return `
+            <div class="rounded-2xl bg-white dark:bg-slatecard border border-slate-200 dark:border-slate-700/70 p-4 space-y-2.5">
+              <div class="text-xs font-bold text-slate-900 dark:text-white leading-snug">${item.q}</div>
+              <div class="space-y-1.5">
+                ${item.opts.map((opt, oi) => {
+                  let cls = 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200';
+                  if (picked !== undefined) {
+                    if (oi === item.correct) cls = 'bg-emerald-500/15 border-emerald-500 text-emerald-800 dark:text-emerald-300 font-semibold';
+                    else if (oi === picked && oi !== item.correct) cls = 'bg-rose-500/15 border-rose-500 text-rose-800 dark:text-rose-300';
+                  }
+                  return `<button type="button" data-qi="${qi}" data-oi="${oi}" class="quiz-opt-btn touch-btn w-full text-left px-3 py-2 rounded-xl text-xs border transition ${cls}">${opt}</button>`;
+                }).join('')}
+              </div>
+              ${picked !== undefined ? `
+                <div class="rounded-xl bg-slate-100 dark:bg-slate-900/70 p-2.5 text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed">
+                  <strong class="${picked === item.correct ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}">
+                    ${picked === item.correct ? 'Правильно! ' : 'Пояснення: '}
+                  </strong>${item.exp}
+                </div>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        cont.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qi = Number(btn.dataset.qi);
+            const oi = Number(btn.dataset.oi);
+            state.quizAnswers[qi] = oi;
+            saveState();
+            renderQuiz();
+          });
+        });
+      }
+
+      let cardIdx = 0;
+      function renderFlashcard() {
+        const c = FLASHCARDS[cardIdx];
+        document.getElementById('card-front').textContent = c.term;
+        document.getElementById('card-back').textContent = c.def;
+        document.getElementById('card-counter').textContent = `${cardIdx + 1} / ${FLASHCARDS.length}`;
+        document.getElementById('flashcard-inner').classList.remove('is-flipped');
+      }
+      document.getElementById('flashcard-inner').addEventListener('click', function () {
+        this.classList.toggle('is-flipped');
+      });
+      document.getElementById('card-prev').addEventListener('click', () => {
+        cardIdx = (cardIdx - 1 + FLASHCARDS.length) % FLASHCARDS.length;
+        renderFlashcard();
+      });
+      document.getElementById('card-next').addEventListener('click', () => {
+        cardIdx = (cardIdx + 1) % FLASHCARDS.length;
+        renderFlashcard();
+      });
+
+      document.getElementById('mode-quiz-btn').addEventListener('click', () => {
+        document.getElementById('quiz-container').classList.remove('hidden');
+        document.getElementById('flashcards-container').classList.add('hidden');
+        document.getElementById('mode-quiz-btn').className = 'touch-btn flex-1 rounded-xl text-xs font-semibold bg-sky-500 text-slate-950';
+        document.getElementById('mode-cards-btn').className = 'touch-btn flex-1 rounded-xl text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700';
+      });
+      document.getElementById('mode-cards-btn').addEventListener('click', () => {
+        document.getElementById('quiz-container').classList.add('hidden');
+        document.getElementById('flashcards-container').classList.remove('hidden');
+        document.getElementById('mode-cards-btn').className = 'touch-btn flex-1 rounded-xl text-xs font-semibold bg-sky-500 text-slate-950';
+        document.getElementById('mode-quiz-btn').className = 'touch-btn flex-1 rounded-xl text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700';
+        renderFlashcard();
+      });
+
+      // Battery Calculator
+      let batChem = 'liion';
+      function updateChemButtons() {
+        document.querySelectorAll('.chem-btn').forEach(btn => {
+          const active = btn.dataset.chem === batChem;
+          btn.classList.toggle('bg-sky-500', active);
+          btn.classList.toggle('text-slate-950', active);
+          btn.classList.toggle('border-sky-500', active);
+          btn.classList.toggle('bg-slate-100', !active);
+          btn.classList.toggle('dark:bg-slate-800', !active);
+          btn.classList.toggle('border-slate-300', !active);
+          btn.classList.toggle('dark:border-slate-700', !active);
+        });
+        document.getElementById('bat-rate-label').textContent = batChem === 'liion' ? 'Макс. струм комірки (А)' : 'C-рейтинг LiPo (C)';
+      }
+
+      function calcBattery() {
+        const s = Math.max(1, Math.min(12, Number(document.getElementById('bat-s').value) || 6));
+        const p = Math.max(1, Math.min(6, Number(document.getElementById('bat-p').value) || 1));
+        const capMah = Math.max(100, Number(document.getElementById('bat-cap').value) || 1000);
+        const rate = Math.max(1, Number(document.getElementById('bat-rate').value) || 1);
+
+        const capAh = (capMah * p) / 1000;
+        const vNomCell = batChem === 'liion' ? 3.6 : 3.7;
+        const vMax = s * 4.2;
+        const vNom = s * vNomCell;
+        const vMinTxt = batChem === 'liion' ? `${(s * 2.8).toFixed(1)}–${(s * 3.0).toFixed(1)} В` : `${(s * 3.5).toFixed(1)} В`;
+        const vStorTxt = batChem === 'liion' ? `${(s * 3.6).toFixed(1)}–${(s * 3.7).toFixed(1)} В` : `${(s * 3.8).toFixed(1)}–${(s * 3.85).toFixed(1)} В`;
+        const wh = vNom * capAh;
+        const iMax = batChem === 'liion' ? rate * p : capAh * rate;
+
+        document.getElementById('res-vnom').textContent = `${vNom.toFixed(1)} В`;
+        document.getElementById('res-vmax').textContent = `${vMax.toFixed(1)} В`;
+        document.getElementById('res-vmin').textContent = vMinTxt;
+        document.getElementById('res-vstor').textContent = vStorTxt;
+        document.getElementById('res-cap').textContent = `${capAh.toFixed(2)} А·год`;
+        document.getElementById('res-wh').textContent = `${wh.toFixed(1)} Вт·год`;
+        document.getElementById('res-imax').textContent = `${iMax.toFixed(1)} А`;
+      }
+
+      document.querySelectorAll('.chem-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          batChem = btn.dataset.chem;
+          document.getElementById('bat-rate').value = batChem === 'liion' ? 45 : 100;
+          updateChemButtons();
+          calcBattery();
+        });
+      });
+
+      document.querySelectorAll('.preset-bat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pr = btn.dataset.preset;
+          if (pr === 'p45b') {
+            batChem = 'liion';
+            document.getElementById('bat-s').value = 6;
+            document.getElementById('bat-p').value = 2;
+            document.getElementById('bat-cap').value = 4500;
+            document.getElementById('bat-rate').value = 45;
+          } else if (pr === 'lipo6s1300') {
+            batChem = 'lipo';
+            document.getElementById('bat-s').value = 6;
+            document.getElementById('bat-p').value = 1;
+            document.getElementById('bat-cap').value = 1300;
+            document.getElementById('bat-rate').value = 100;
+          } else if (pr === 'liion6s1p') {
+            batChem = 'liion';
+            document.getElementById('bat-s').value = 6;
+            document.getElementById('bat-p').value = 1;
+            document.getElementById('bat-cap').value = 4200;
+            document.getElementById('bat-rate').value = 30;
+          }
+          updateChemButtons();
+          calcBattery();
+          showToast('Пресет застосовано');
+        });
+      });
+
+      ['bat-s', 'bat-p', 'bat-cap', 'bat-rate'].forEach(id => {
+        document.getElementById(id).addEventListener('input', calcBattery);
+      });
+
+      // Motor RPM Calculator
+      function calcMotor() {
+        const s = Number(document.getElementById('mot-s').value) || 6;
+        const kv = Number(document.getElementById('mot-kv').value) || 1850;
+        const poles = Number(document.getElementById('mot-poles').value) || 14;
+        const rpmNom = Math.round(s * 3.7 * kv);
+        const rpmMax = Math.round(s * 4.2 * kv);
+        document.getElementById('mot-rpm-nom').textContent = `${rpmNom.toLocaleString('uk-UA')} об/хв`;
+        document.getElementById('mot-rpm-max').textContent = `${rpmMax.toLocaleString('uk-UA')} об/хв`;
+        document.getElementById('mot-poles-hint').textContent = poles;
+        document.getElementById('mot-poles-div').textContent = Math.max(1, Math.round(poles / 2));
+      }
+      document.querySelectorAll('.motor-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.motor === '2207') {
+            document.getElementById('mot-s').value = 6;
+            document.getElementById('mot-kv').value = 1850;
+            document.getElementById('mot-poles').value = 14;
+          } else {
+            document.getElementById('mot-s').value = 6;
+            document.getElementById('mot-kv').value = 1300;
+            document.getElementById('mot-poles').value = 14;
+          }
+          calcMotor();
+        });
+      });
+      ['mot-s', 'mot-kv', 'mot-poles'].forEach(id => {
+        document.getElementById(id).addEventListener('input', calcMotor);
+      });
+
+      // JSON Export / Import
+      document.getElementById('export-json-btn').addEventListener('click', () => {
+        try {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `uav-course-backup-${new Date().toISOString().slice(0, 10)}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast('Резервну копію JSON завантажено');
+        } catch (e) {
+          showToast('Не вдалося експортувати файл');
+        }
+      });
+
+      document.getElementById('import-json-input').addEventListener('change', (ev) => {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            state = { ...defaultState, ...parsed };
+            saveState();
+            initUI();
+            showToast('Прогрес успішно відновлено!');
+          } catch (e) {
+            showToast('Помилка: некоректний JSON-файл');
+          }
+        };
+        reader.readAsText(file);
+        ev.target.value = '';
+      });
+
+      document.getElementById('reset-all-btn').addEventListener('click', () => {
+        openConfirm('Скинути весь прогрес?', 'Видаляться всі позначені лекції, чекліст, сесії симулятора та відповіді тесту.', () => {
+          state = { ...defaultState, theme: state.theme };
+          saveState();
+          initUI();
+          showToast('Весь прогрес скинуто');
+        });
+      });
+
+      function initUI() {
+        applyTheme();
+        updateProgressUI();
+        renderRoadmap();
+        renderLectures();
+        renderPracticeTabs();
+        renderSafety();
+        renderSim();
+        renderQuiz();
+        updateChemButtons();
+        calcBattery();
+        calcMotor();
+        switchTab(state.activeTab || 'roadmap');
+      }
+
+      initUI();
+    })();
+  </script>
+</body>
+</html>
